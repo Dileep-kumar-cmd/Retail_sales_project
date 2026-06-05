@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retail Sales Data Project — Final Report</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f0; color: #1a1a1a; line-height: 1.7; }
+  .page { max-width: 1000px; margin: 0 auto; background: white; }
+
+  /* Cover */
+  .cover { background: linear-gradient(135deg, #534AB7 0%, #3C3489 60%, #26215C 100%);
+           color: white; padding: 70px 60px; }
+  .cover-badge { background: rgba(255,255,255,0.15); display: inline-block;
+                 padding: 5px 14px; border-radius: 20px; font-size: 12px;
+                 letter-spacing: 1px; text-transform: uppercase; margin-bottom: 24px; }
+  .cover h1 { font-size: 38px; font-weight: 700; line-height: 1.2; margin-bottom: 10px; }
+  .cover .subtitle { font-size: 18px; opacity: 0.85; margin-bottom: 40px; }
+  .cover-meta { display: flex; gap: 40px; flex-wrap: wrap; }
+  .cover-meta-item label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; display: block; }
+  .cover-meta-item span { font-size: 15px; font-weight: 500; }
+
+  /* KPI Strip */
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr);
+               background: #26215C; }
+  .kpi { padding: 22px 24px; border-right: 1px solid rgba(255,255,255,0.1); }
+  .kpi:last-child { border-right: none; }
+  .kpi .val { font-size: 26px; font-weight: 700; color: white; }
+  .kpi .lbl { font-size: 11px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  /* Body sections */
+  .section { padding: 48px 60px; }
+  .section:nth-child(odd) { background: #fafaf8; }
+  .section-tag { font-size: 11px; font-weight: 600; text-transform: uppercase;
+                 letter-spacing: 1.5px; color: #534AB7; margin-bottom: 6px; }
+  .section h2 { font-size: 24px; font-weight: 700; color: #26215C; margin-bottom: 16px; }
+  .section p { color: #444; margin-bottom: 12px; }
+  .section p:last-child { margin-bottom: 0; }
+
+  /* Charts */
+  .chart-wrap { margin: 24px 0; border-radius: 10px; overflow: hidden;
+                border: 1px solid #e8e8e8; }
+  .chart-wrap img { width: 100%; display: block; }
+  .chart-cap { font-size: 12px; color: #777; padding: 10px 14px;
+               background: #f8f8f8; border-top: 1px solid #eee; }
+
+  /* Table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 20px 0; }
+  .data-table th { background: #534AB7; color: white; padding: 10px 14px; text-align: left; font-weight: 500; }
+  .data-table td { padding: 9px 14px; border-bottom: 1px solid #eee; color: #333; }
+  .data-table tr:hover td { background: #f4f3ff; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: #e1f5ee; color: #0f6e56; }
+  .badge-red   { background: #fcebeb; color: #a32d2d; }
+  .badge-blue  { background: #e6f1fb; color: #185fa5; }
+
+  /* Finding cards */
+  .findings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .finding-card { background: white; border: 1px solid #e8e8e8; border-radius: 10px; padding: 18px 20px; border-left: 4px solid #534AB7; }
+  .finding-card.warn { border-left-color: #D85A30; }
+  .finding-card.good { border-left-color: #1D9E75; }
+  .finding-card h4 { font-size: 13px; font-weight: 600; color: #26215C; margin-bottom: 6px; }
+  .finding-card p { font-size: 13px; color: #555; margin: 0; line-height: 1.5; }
+
+  /* Model results */
+  .model-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 20px 0; }
+  .model-card { background: white; border: 1px solid #ddd; border-radius: 10px; padding: 16px 18px; }
+  .model-card.best { border: 2px solid #534AB7; background: #EEEDFE; }
+  .model-card h4 { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 8px; }
+  .model-card .best-tag { font-size: 10px; background: #534AB7; color: white; padding: 2px 8px; border-radius: 10px; }
+  .model-stat { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+  .model-stat span:first-child { color: #666; }
+  .model-stat span:last-child { font-weight: 600; color: #26215C; }
+
+  /* Recommendations */
+  .rec-list { list-style: none; margin: 20px 0; }
+  .rec-list li { padding: 12px 16px 12px 48px; background: white; border-radius: 8px;
+                 border: 1px solid #eee; margin-bottom: 10px; position: relative; font-size: 14px; color: #333; }
+  .rec-list li::before { content: attr(data-n); position: absolute; left: 12px; top: 12px;
+                          width: 24px; height: 24px; background: #534AB7; color: white;
+                          border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                          font-size: 11px; font-weight: 700; line-height: 24px; text-align: center; }
+  .rec-list li strong { color: #26215C; }
+
+  /* Footer */
+  .footer { background: #26215C; color: rgba(255,255,255,0.6); padding: 28px 60px;
+            font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .footer strong { color: white; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- COVER -->
+  <div class="cover">
+    <div class="cover-badge">Data Science Project Report</div>
+    <h1>Retail Sales Analysis<br>&amp; Prediction</h1>
+    <div class="subtitle">End-to-End Project — Finance, Health &amp; Retail Track</div>
+    <div class="cover-meta">
+      <div class="cover-meta-item"><label>Dataset</label><span>Superstore Sales</span></div>
+      <div class="cover-meta-item"><label>Records</label><span>9,994 orders</span></div>
+      <div class="cover-meta-item"><label>Period</label><span>2020 – 2023</span></div>
+      <div class="cover-meta-item"><label>Domain</label><span>Retail / E-Commerce</span></div>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi"><div class="val">$12.2M</div><div class="lbl">Total Revenue</div></div>
+    <div class="kpi"><div class="val">$761K</div><div class="lbl">Total Profit</div></div>
+    <div class="kpi"><div class="val">6.25%</div><div class="lbl">Overall Margin</div></div>
+    <div class="kpi"><div class="val">R² 0.672</div><div class="lbl">Best Model Score</div></div>
+  </div>
+
+  <!-- 1. INTRODUCTION -->
+  <div class="section">
+    <div class="section-tag">Section 01</div>
+    <h2>Project Overview</h2>
+    <p>
+      This project performs a complete end-to-end data science analysis on a retail sales dataset
+      spanning 4 years (2020–2023). The dataset contains 9,994 orders across 3 product categories,
+      4 regions, and 3 customer segments in the United States.
+    </p>
+    <p>
+      <strong>Business Questions Answered:</strong><br>
+      (1) Which categories, sub-categories, and regions drive the most profit?<br>
+      (2) How does discounting affect profitability?<br>
+      (3) Can we predict future sales and profit from order attributes?
+    </p>
+    <p>
+      <strong>Tech Stack:</strong> Python 3 · Pandas · NumPy · Matplotlib · Seaborn · Scikit-learn · Joblib
+    </p>
+  </div>
+
+  <!-- 2. DATA OVERVIEW -->
+  <div class="section">
+    <div class="section-tag">Section 02</div>
+    <h2>Dataset &amp; Cleaning</h2>
+    <p>
+      The dataset was loaded from <code>superstore_sales.csv</code> and required minimal cleaning —
+      no null values or duplicates were found. Key feature engineering steps added:
+    </p>
+    <table class="data-table">
+      <tr><th>Feature Engineered</th><th>Description</th><th>Used In</th></tr>
+      <tr><td>Order Year / Month / Quarter</td><td>Extracted from Order Date</td><td>Trend analysis, model</td></tr>
+      <tr><td>Days to Ship</td><td>Ship Date − Order Date</td><td>Correlation, model feature</td></tr>
+      <tr><td>Profit Margin</td><td>Profit / Sales</td><td>Category analysis</td></tr>
+      <tr><td>Revenue per Unit</td><td>Sales / Quantity</td><td>Outlier detection</td></tr>
+    </table>
+    <p>Category-level performance summary after cleaning:</p>
+    <table class="data-table">
+      <tr><th>Category</th><th>Total Sales</th><th>Total Profit</th><th>Margin</th><th>Status</th></tr>
+      <tr><td>Technology</td><td>$6,301,139</td><td>$493,759</td><td>7.8%</td>
+          <td><span class="badge badge-green">Best Margin</span></td></tr>
+      <tr><td>Furniture</td><td>$4,889,281</td><td>$161,628</td><td>3.3%</td>
+          <td><span class="badge badge-red">Low Margin</span></td></tr>
+      <tr><td>Office Supplies</td><td>$1,002,753</td><td>$106,211</td><td>10.6%</td>
+          <td><span class="badge badge-blue">High Efficiency</span></td></tr>
+    </table>
+  </div>
+
+  <!-- 3. EDA -->
+  <div class="section">
+    <div class="section-tag">Section 03</div>
+    <h2>Exploratory Data Analysis</h2>
+    <p>Four key visualisation dashboards were produced to surface business insights from the data.</p>
+
+    <div class="chart-wrap">
+      <img src="../outputs/01_executive_dashboard.png" alt="Executive Dashboard">
+      <div class="chart-cap">Fig 1 — Executive Dashboard: Monthly trend, category profit, regional share, discount vs profit scatter</div>
+    </div>
+
+    <div class="findings-grid">
+      <div class="finding-card good">
+        <h4>Technology Dominates Revenue</h4>
+        <p>Technology accounts for 51.7% of total revenue ($6.3M) and maintains the second-highest absolute profit at $493K.</p>
+      </div>
+      <div class="finding-card warn">
+        <h4>Furniture Margin is Dangerously Low</h4>
+        <p>Despite $4.9M in sales, Furniture yields only 3.3% margin. Aggressive discounting in Tables and Bookcases is the culprit.</p>
+      </div>
+      <div class="finding-card good">
+        <h4>Office Supplies is Most Efficient</h4>
+        <p>At just $1M in sales, Office Supplies achieves 10.6% margin — the highest of any category. Minimal discounting is key.</p>
+      </div>
+      <div class="finding-card warn">
+        <h4>Steady Growth, No Acceleration</h4>
+        <p>YoY sales remained nearly flat ($3.0M/year). 2022 had the best profit year ($214K) but gains weren't sustained in 2023.</p>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <img src="../outputs/02_subcategory_analysis.png" alt="Sub-Category Analysis">
+      <div class="chart-cap">Fig 2 — Sub-Category Profitability: Profit ranking and sales vs margin bubble chart</div>
+    </div>
+
+    <div class="chart-wrap">
+      <img src="../outputs/03_discount_correlation.png" alt="Discount Analysis">
+      <div class="chart-cap">Fig 3 — Discount Impact: Profit margin by discount band and correlation heatmap</div>
+    </div>
+
+    <p>
+      <strong>Critical Finding — Discounts destroy profit:</strong> The correlation between Discount and Profit
+      is strongly negative. Orders with discounts above 30% consistently operate at a loss. This is the single
+      most actionable insight in the dataset.
+    </p>
+
+    <div class="chart-wrap">
+      <img src="../outputs/04_growth_segment.png" alt="Growth and Segment">
+      <div class="chart-cap">Fig 4 — Year-over-Year growth and Sales by Segment &amp; Category</div>
+    </div>
+  </div>
+
+  <!-- 4. MODELS -->
+  <div class="section">
+    <div class="section-tag">Section 04</div>
+    <h2>Predictive Modelling</h2>
+    <p>
+      Two regression targets were modelled: <strong>Sales</strong> (order value prediction) and
+      <strong>Profit</strong> (profitability prediction). Four models were benchmarked using an
+      80/20 train-test split, evaluated on MAE, RMSE, and R².
+    </p>
+    <p><strong>Features used:</strong> Category, Sub-Category, Region, Segment, Ship Mode, Quantity,
+       Discount, Order Month, Order Quarter, Order Year, Days to Ship.</p>
+
+    <div class="model-grid">
+      <div class="model-card">
+        <h4>Linear Regression</h4>
+        <div class="model-stat"><span>R² Score</span><span>0.279</span></div>
+        <div class="model-stat"><span>MAE</span><span>$936.76</span></div>
+        <div class="model-stat"><span>RMSE</span><span>$1,263.62</span></div>
+      </div>
+      <div class="model-card">
+        <h4>Ridge Regression</h4>
+        <div class="model-stat"><span>R² Score</span><span>0.279</span></div>
+        <div class="model-stat"><span>MAE</span><span>$935.89</span></div>
+        <div class="model-stat"><span>RMSE</span><span>$1,263.56</span></div>
+      </div>
+      <div class="model-card">
+        <h4>Random Forest</h4>
+        <div class="model-stat"><span>R² Score</span><span>0.558</span></div>
+        <div class="model-stat"><span>MAE</span><span>$603.00</span></div>
+        <div class="model-stat"><span>RMSE</span><span>$988.91</span></div>
+      </div>
+      <div class="model-card best">
+        <h4>Gradient Boosting &nbsp;<span class="best-tag">Best</span></h4>
+        <div class="model-stat"><span>R² Score</span><span>0.560</span></div>
+        <div class="model-stat"><span>MAE</span><span>$611.15</span></div>
+        <div class="model-stat"><span>RMSE</span><span>$987.31</span></div>
+      </div>
+    </div>
+
+    <p>
+      The <strong>Profit prediction model</strong> (Gradient Boosting) achieved <strong>R² = 0.672</strong>
+      and MAE = $103, making it considerably more accurate — this is because profit is more directly driven
+      by the discount feature, which is highly structured.
+    </p>
+
+    <div class="chart-wrap">
+      <img src="../outputs/05_model_comparison.png" alt="Model Comparison">
+      <div class="chart-cap">Fig 5 — Model R² comparison and Actual vs Predicted scatter (Gradient Boosting)</div>
+    </div>
+
+    <div class="chart-wrap">
+      <img src="../outputs/06_feature_importance.png" alt="Feature Importance">
+      <div class="chart-cap">Fig 6 — Feature Importance: Discount and Sub-Category dominate prediction</div>
+    </div>
+
+    <div class="chart-wrap">
+      <img src="../outputs/07_advanced_insights.png" alt="State Heatmap and Residuals">
+      <div class="chart-cap">Fig 7 — State-level sales heatmap (top 12 states) and residual distribution</div>
+    </div>
+  </div>
+
+  <!-- 5. RECOMMENDATIONS -->
+  <div class="section">
+    <div class="section-tag">Section 05</div>
+    <h2>Business Recommendations</h2>
+    <ul class="rec-list">
+      <li data-n="1"><strong>Cap discounts at 20% company-wide.</strong> Any discount above 30% produces a net loss.
+          Introducing a discount approval workflow above 20% would protect margins.</li>
+      <li data-n="2"><strong>Prioritise Technology sales, especially Copiers and Phones.</strong>
+          These sub-categories yield the highest profit per order. Sales incentives should reward Technology deals.</li>
+      <li data-n="3"><strong>Audit Furniture pricing strategy.</strong> Tables have negative or near-zero margins.
+          Either raise base prices, reduce discounting, or exit low-margin SKUs.</li>
+      <li data-n="4"><strong>Focus growth efforts on the West and East regions.</strong>
+          These regions drive ~60% of revenue. Corporate segment deals in these regions are especially profitable.</li>
+      <li data-n="5"><strong>Deploy the profit prediction model in the order entry system.</strong>
+          With R² = 0.672, the model can flag low-profit orders before they are confirmed, enabling pre-deal intervention.</li>
+    </ul>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div><strong>Retail Sales Data Project</strong> — Real-World Data Science</div>
+    <div>Generated: June 2025 · Python + Scikit-learn</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "dataset": {
+    "rows": 9994,
+    "columns": 26,
+    "date_range": "2020-01-01 to 2023-12-30"
+  },
+  "financials": {
+    "total_sales": 12193173.62,
+    "total_profit": 761598.0,
+    "overall_margin_pct": 6.25
+  },
+  "category_summary": {
+    "Total_Sales": {
+      "Furniture": 4889281.45,
+      "Office Supplies": 1002753.45,
+      "Technology": 6301138.72
+    },
+    "Total_Profit": {
+      "Furniture": 161628.09,
+      "Office Supplies": 106211.0,
+      "Technology": 493758.91
+    },
+    "Profit_Margin_pct": {
+      "Furniture": 3.3,
+      "Office Supplies": 10.6,
+      "Technology": 7.8
+    }
+  },
+  "models": {
+    "Linear Regression": {
+      "MAE": 936.76,
+      "RMSE": 1263.62,
+      "R2": 0.279
+    },
+    "Ridge Regression": {
+      "MAE": 935.89,
+      "RMSE": 1263.56,
+      "R2": 0.2791
+    },
+    "Random Forest": {
+      "MAE": 603.0,
+      "RMSE": 988.91,
+      "R2": 0.5584
+    },
+    "Gradient Boosting": {
+      "MAE": 611.15,
+      "RMSE": 987.31,
+      "R2": 0.5598
+    }
+  },
+  "best_model": "Gradient Boosting",
+  "profit_model": {
+    "R2": 0.6718,
+    "MAE": 103.41
+  }
+}
